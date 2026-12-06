@@ -24,6 +24,16 @@ describe('iPhone product shell integration', () => {
   });
   afterEach(()=>{eventBindings.forEach(([target,type,handler,options])=>target.removeEventListener(type,handler,options));jest.clearAllTimers();jest.useRealTimers();jest.restoreAllMocks();});
   const flush=async()=>{await Promise.resolve();jest.runAllTicks();await Promise.resolve();};
+  it('keeps the set history on the training screen and labels numeric fields once',()=>{
+    expect(document.querySelector('#view-train .sets-history #setsList')).toBeTruthy();
+    expect(document.getElementById('weight').labels).toHaveLength(1);
+    expect(document.getElementById('reps').labels).toHaveLength(1);
+  });
+  it('distinguishes missing loads from a planned bodyweight set',()=>{
+    const {targetText}=require('../app-shell');
+    expect(targetText({weight:null,reps:8},'strength')).toBe('Load unspecified × 8');
+    expect(targetText({weight:0,reps:8},'strength')).toBe('Bodyweight × 8');
+  });
   it('moves controls without detaching them and uses real screen navigation',()=>{
     expect(document.body.classList.contains('app-v2')).toBe(true);
     expect(document.getElementById('customExercise')).toBeTruthy();
