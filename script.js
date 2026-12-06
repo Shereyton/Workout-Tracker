@@ -1022,7 +1022,8 @@ function normalizePayload(payload) {
       .map(normalizeExercise)
     : [];
   const totalSets = exs.reduce((s, e) => s + e.sets.length, 0);
-  const date = String(payload.date || getLocalDateString());
+  const recordedAt = payload.timestamp ? new Date(payload.timestamp) : null;
+  const date = String(payload.date || getLocalDateString(recordedAt && Number.isFinite(recordedAt.getTime()) ? recordedAt : new Date()));
   const ts = String(payload.timestamp || new Date().toISOString());
   const normalized = {
     date,

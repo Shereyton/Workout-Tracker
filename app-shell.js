@@ -22,7 +22,8 @@
       if (finite(set.duration) && Number(set.duration) > 0) parts.push(`${number(Number(set.duration) / 60)} min`);
       return parts.join(' · ') || 'Repeat a comfortable effort';
     }
-    return `${Number(set.weight) === 0 ? 'Bodyweight' : `${number(set.weight)} lb`} × ${number(set.reps)}`;
+    const load = finite(set.weight) && Number(set.weight) === 0 ? 'Bodyweight' : finite(set.weight) ? `${number(set.weight)} lb` : 'Load unspecified';
+    return `${load} × ${number(set.reps)}`;
   }
   function setLabel(set, index) {
     return set.role === 'top_set' ? 'Top set'
@@ -43,7 +44,7 @@
     const scrollBehavior = () => root.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     const make = (tag, cls, html) => { const el = doc.createElement(tag); if (cls) el.className = cls; if (html) el.innerHTML = html; return el; };
     const button = (label, handler, cls = 'shell-button') => { const el = make('button',cls); el.type='button'; el.textContent=label; el.addEventListener('click',handler); return el; };
-    const heading = (eyebrow,title,copy) => make('div','view-heading',`<span class="eyebrow">${eyebrow}</span><h2 tabindex="-1">${title}</h2><p>${copy}</p>`);
+    const heading = (title,copy) => make('div','view-heading',`<h2 tabindex="-1">${title}</h2><p>${copy}</p>`);
     const details = (label, nodes, cls='settings-disclosure') => { const el=make('details',cls); el.append(make('summary','',label)); nodes.filter(Boolean).forEach(n=>el.append(n)); return el; };
     const section = doc.querySelector('main > .section');
     const train=make('section','app-view'); train.id='view-train'; train.dataset.viewPanel='train';
@@ -63,7 +64,9 @@
     // Visible labels remain visible even after a numeric value has been entered.
     [['weight','Weight','lb'],['reps','Repetitions','reps']].forEach(([id,label,unit])=>{
       const input=$(id); const cell=make('div','number-field');
-      input.before(cell); const lab=make('label','',label); lab.htmlFor=id;
+      input.before(cell); const lab=doc.querySelector(`label[for="${id}"]`) || cell.parentElement.querySelector(`label[for="${id}"]`);
+      lab.classList.remove('sr-only');
+      lab.textContent=label;
       cell.append(lab,input,make('span','input-unit',unit)); input.placeholder='0';
     });
     $('logBtn').textContent='Log set';
@@ -103,7 +106,16 @@
     $('logBtn').before(quality);
     $('logBtn').addEventListener('click',()=>quality.querySelectorAll('[data-control]').forEach(b=>b.setAttribute('aria-pressed','false')));
 
-    plan.append(heading('A reason behind every rep','Your next move.','A clear prescription, built from what you actually logged.'));
+    const entry=make('section','set-entry');
+    entry.setAttribute('aria-label','Log a set');
+    target.after(entry);
+    entry.append($('standardInputs'),$('cardioInputs'),$('supersetInputs'),$('accuracyDetails'),$('logBtn'),$('restBox'));
+    accuracySummary.after(effort,quality,$('autoSetNote'));
+    const settings=details('Exercise settings',[$('exerciseGoalPanel'),$('weightSetup'),$('useTimer').closest('.inline-row')]);
+    const sessionActions=make('div','session-actions');
+    entry.after(sessionActions,$('setsList').closest('.sets-history'),settings,$('resetBtn'));
+    sessionActions.append($('nextExerciseBtn'),$('finishBtn'));
+    plan.append(heading('Next workout','Choose a session to see targets for each exercise.'));
     const sourceLabel=make('label','source-label','Build a plan from'); sourceLabel.htmlFor='planSource';
     const sourceSelect=make('select','field'); sourceSelect.id='planSource';
     const planContent=make('div','plan-content'); planContent.id='planContent';
@@ -113,18 +125,18 @@
       $('resetContextBtn'),$('toggleSessionPrefBtn'),$('toggleGoalProgressPrefBtn')
     ],'settings-disclosure');
     exportSection.append(exportOptions);
-    plan.append(exportSection,sourceLabel,sourceSelect,planContent);
+    plan.append(sourceLabel,sourceSelect,planContent,exportSection);
     plan.append(details('How your plan works',[make('div','coach-method',
       '<p><strong>More is not always better.</strong> First build repeatable reps with good form; then earn a small weight increase. A repeat or easier day can be the right next step.</p><p>Only this session’s exercises are used. Earlier sessions help compare the same movements. When you follow an in-app plan, the assigned targets are saved separately from your actual sets, so skipped work is not automatically called a failed lift.</p><p>5×5 is an optional strength method, not a universal optimum. Its complete-all-25-then-add-load rule is a <a href="https://support.stronglifts.com/article/71-progression" target="_blank" rel="noopener">program convention</a>; the app’s repeated-stall reset is a heuristic. <a href="https://pubmed.ncbi.nlm.nih.gov/36199287/" target="_blank" rel="noopener">Rep progression</a> can also be useful. If you label a heavy top set and back-offs, the app keeps those jobs separate and only suggests a small top-set increase after comparable, good-quality attempts.</p><p>These are starting targets—not a guarantee or a medical assessment. Stop a movement that hurts. Warm-ups are based on what you logged; add gradual, comfortable preparation if needed. Unknown effort, technique, rest, or recovery lowers confidence.</p><p>Guided by the <a href="https://pubmed.ncbi.nlm.nih.gov/41843416/" target="_blank" rel="noopener">2026 ACSM position stand</a>. Exact step sizes, readiness rules, and personal timelines are not scientifically proven for an individual.</p>') ]));
     const context=details('Tell your coach more',[$('dayTypeSection'),$('goalsSection'),$('constraintsSection')]);
     plan.append(context);
-    progress.append(heading('Built over time','Proof of progress.','Your goals, your consistency, and the work behind them.'));
+    progress.append(heading('Progress','Training days and personal goals'));
     const progressContent=make('div','progress-content'); progressContent.id='progressContent'; progress.append(progressContent);
-    history.append(heading('Every session matters','Your training story.','Saved workouts and notes, together in one place.'));
-    const dataCard=make('div','data-card','<span class="eyebrow">Made to be yours</span><h3>Protect your hard work.</h3><p>Workouts stay in this browser, not in a cloud account. Export your history regularly, especially before changing phones.</p>');
+    history.append(heading('Training history','Select a date to review your workout and notes.'));
+    const dataCard=make('div','data-card','<h3>Back up your notes</h3><p>Calendar notes are stored in this browser. Download a copy before switching devices.</p>');
     dataCard.append(button('Export calendar notes',()=> $('exportHistory').click()));
     dataCard.append(make('p','data-fineprint','This backs up calendar notes only. Download individual saved workouts from Your session, or use Download workout data under Export to your AI for the full workout and its goals.'));
-    history.append(dataCard,$('calendarSection'));
+    history.append($('calendarSection'),dataCard);
     section.replaceChildren(train,plan,progress,history);
     const appearance=$('darkToggle'); doc.querySelector('.brand-row').append(appearance);
     const status=make('div','shell-status'); status.id='shellStatus'; status.setAttribute('role','status'); status.setAttribute('aria-live','polite'); doc.body.append(status);
@@ -165,7 +177,7 @@
         const guided=activeGuide?.exercises?.find(ex=>key(ex.name)===key(name));
         if(guided)api.setActivePrescription?.(guided,activeGuide.sourceDate);
         switchView('train'); scheduleRender();
-        if(goal) { if($('exerciseGoalForm').classList.contains('hidden'))$('exerciseGoalToggle').click(); $('exerciseGoalPanel').scrollIntoView({block:'center',behavior:scrollBehavior()}); }
+        if(goal) { settings.open=true; if($('exerciseGoalForm').classList.contains('hidden'))$('exerciseGoalToggle').click(); $('exerciseGoalPanel').scrollIntoView({block:'center',behavior:scrollBehavior()}); }
         else $('interface').scrollIntoView({block:'start',behavior:scrollBehavior()});
         return true;
       } finally { choosingExercise=false; }
@@ -185,7 +197,7 @@
       overviewSignature=signature;
       if(name)return;
       const latest=sessions[0];
-      overview.innerHTML=`<div class="hero-orbit" aria-hidden="true"><span>↗</span></div><div class="hero-kicker"><i></i> YOUR PERSONAL TRAINING SPACE</div><h2>${count?'Keep the<br>momentum.':'Make your<br>next rep count.'}</h2><p>${count?'Your work is here. Pick up where you left off.':'One clear goal. One focused session.<br>A stronger version of you.'}</p><div class="hero-bottom"><span><strong>${number(sessions.length)}</strong> saved sessions</span><span><strong>${number(Object.keys(state.goals||{}).length)}</strong> exercise goals</span></div>`;
+      overview.innerHTML=`<h2>${count?'Session in progress':'Today’s workout'}</h2><div class="hero-bottom"><span><strong>${number(sessions.length)}</strong> saved sessions</span><span><strong>${number(Object.keys(state.goals||{}).length)}</strong> exercise goals</span></div>`;
       overview.append(button(count?'Continue training ↗':'Let’s train ↗',()=>{picker.open=true;$('exerciseSearch').focus({preventScroll:true});$('trainingSection').scrollIntoView({block:'start',behavior:scrollBehavior()});},'hero-button'));
       recent.replaceChildren();
       if(latest){recent.append(make('div','section-line',`<h3>Pick up the rhythm</h3><span>${sessionDate(latest)}</span>`));const rail=make('div','exercise-rail');
@@ -218,7 +230,7 @@
       const prescription=getPlan();
       if(!prescription?.exercises?.length){const empty=make('div','empty-state','<div class="empty-symbol" aria-hidden="true">↗</div><h3>Your first session is the baseline.</h3><p>Log your workout, then come here for the next weights, reps, and a reason for every target. No invented starting numbers.</p>');empty.append(button('Log my first workout',()=>switchView('train')));planContent.append(empty);return;}
       const count=prescription.exercises.length;
-      const intro=make('div','plan-intro',`<div><span class="eyebrow">THE FULL WORKOUT</span><h3>${count} ${count===1?'movement':'movements'}.<br>One clear direction.</h3></div><span class="plan-count">${String(count).padStart(2,'0')}</span><p>Same exercise list. Smarter next steps. Review targets before training and adjust if today feels different.</p>`);
+      const intro=make('div','plan-intro',`<div><h3>${count} ${count===1?'exercise':'exercises'} planned</h3></div><p>Select an exercise to load its targets into your session.</p>`);
       planContent.append(intro);
       prescription.exercises.forEach((ex,i)=>{
         const card=make('article','plan-card');
@@ -263,10 +275,12 @@
       target.append(make('span','eyebrow','YOUR SESSION GUIDE'));
       if(next){target.append(make('h3','',esc(targetText(next,exercise.type))));target.append(make('p','',`${logged<(exercise.preparationSets?.length||0)?'Preparation set':setLabel(next,logged-(exercise.preparationSets?.length||0))} · ${logged+1} of ${all.length}`));
         target.append(button('Use these numbers',()=>{
-          const assign=(id,value)=>{if(value===null||value===undefined||!finite(value))return;$(id).value=String(value);$(id).dispatchEvent(new Event('input',{bubbles:true}));};
+          const assign=(id,value)=>{ $(id).value=finite(value)?String(value):''; $(id).dispatchEvent(new Event('input',{bubbles:true})); };
           if(exercise.type==='cardio'){
             assign('distance',next.distance);
-            if(finite(next.duration)&&Number(next.duration)>0){assign('durationMin',Math.floor(Number(next.duration)/60));assign('durationSec',Number(next.duration)%60);}
+            const seconds=finite(next.duration)&&Number(next.duration)>0?Math.round(Number(next.duration)):null;
+            assign('durationMin',seconds===null?null:Math.floor(seconds/60));
+            assign('durationSec',seconds===null?null:seconds%60);
           }
           else{assign('weight',next.weight);assign('reps',next.reps);}
           if(Number(next.restSeconds)>0){$('restSecsInput').value=next.restSeconds;$('restSecsInput').dispatchEvent(new Event('change',{bubbles:true}));}

@@ -11,6 +11,9 @@ const {
 } = require('../script');
 
 describe('canLogSet', () => {
+  it('preserves the workout day when a legacy record only carries a timestamp', () => {
+    expect(normalizePayload({timestamp:'2024-03-05T21:30:00',exercises:[]}).date).toBe('2024-03-05');
+  });
   it('rejects non-numeric values and fractional reps', () => {
     for (const value of [NaN, Infinity, undefined, null, '100']) expect(canLogSet(value, 5)).toBe(false);
     expect(canLogSet(100, 2.5)).toBe(false);
