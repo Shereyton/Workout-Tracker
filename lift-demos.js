@@ -226,6 +226,10 @@
     }]
   ]);
 
+  const additions=typeof module!=='undefined' && module.exports
+    ? require('./exercise-poses') : (typeof trackerPoses==='undefined' ? [] : trackerPoses);
+  for(const [name,lift] of additions)lifts.set(name,lift);
+
   const yaw = .945, co = Math.cos(yaw), si = Math.sin(yaw);
   const barbellView = ([x,y,z]) => [84 + x*co + z*si, 189 - y + .128*(z*co - x*si)];
   const side = (point, sign) => [sign*point[0], point[1], point[2]];
@@ -241,7 +245,10 @@
     const raising=lift.solve===raisePose;
     const frontView=raising || lift.solve===pressPose;
     const benching=lift.solve===benchPose;
-    const project=benching ? benchView : frontView ? ([x,y,z])=>[x,-y+.06*z] : barbellView;
+    const [,,,across,tilt=.12,near=-1]=lift.view||[];
+    const depth=Math.sqrt(1-across*across);
+    const project=lift.view ? ([x,y,z])=>[x*across+z*depth,
+      -y*Math.sqrt(1-tilt*tilt)+near*tilt*(depth*x-across*z)] : benching ? benchView : frontView ? ([x,y,z])=>[x,-y+.06*z] : barbellView;
     const gradient = (x,y,u,v,colors) => {
       const g = c.createLinearGradient(x,y,u,v);
       colors.forEach((col,i) => g.addColorStop(i/(colors.length-1),col));
@@ -262,8 +269,9 @@
       c.scale(1,Math.hypot(u-x,v-y)/40);
       paint(gradient(-r,0,r,0,colors));c.restore();
     }
+    const limbPoint=(key,sign)=>sign<0&&body.left?.[key] || side(body[key],sign);
     function leg(sign) {
-      const h=side(hip,sign), k=side(knee,sign), a=side(ankle,sign);
+      const h=side(hip,sign), k=limbPoint('knee',sign), a=limbPoint('ankle',sign);
       limb(k,a,7,skin,g=>{
         fill('M-6 -1 Q-5 3 -7 11 C-8 20 -4 24 -3 40 L3 40 Q3 28 6 12 L6 0 Q0 -7 -6 -1',g);
         fill('M-6 9 Q-4 21 -1 23 L-3 15Z','#6d382e59');
@@ -272,7 +280,8 @@
       });
       const [x,y]=project(a);
       c.save();c.translate(x,y);
-      c.scale(frontView?sign*.68:(sign<0?1:.77),1);
+      if(lift.view)c.rotate((sign<0?body.left?.shoe:null)??body.shoe??0);
+      c.scale(frontView||body.front?sign*.68:(sign<0?1:.77),1);
       fill('M-7 6 L-6 -3 L-3 -2 Q1 0 5 -4 Q9 1 17 2 Q22 2 21 6 L17 7Z','#151922');
       fill('M-7 5 Q7 7 21 4 L21 7 Q15 9 -7 8Z','#eef2f6');
       fill('M-6 0 L-1 3 L8 1 L2 5 L-5 4Z','#939eb2');
@@ -311,7 +320,7 @@
       c.restore();
     }
     function dumbbell(sign) {
-      c.save();c.translate(...project(side(body.hand,sign)));
+      c.save();c.translate(...project(limbPoint('hand',sign)));
       c.scale(sign,1);
       const steel=gradient(0,-9,0,9,['#cbd4e1','#627185','#303a4b','#161b24','#7c8ba2']);
       fill('M-15 -2 H15 V2 H-15Z','#e2ebfa');
@@ -328,7 +337,7 @@
       c.restore();
     }
     function raiseWeight(sign) {
-      const [x,y]=project(side(body.hand,sign));
+      const [x,y]=project(limbPoint('hand',sign));
       const [dx,dy]=project(body.handle);
       c.save();c.translate(x,y);c.scale(sign,1);
       // The caps are seen nearly end-on at the thighs. Their spacing
@@ -386,6 +395,7 @@
       const [x,y]=project([0,hip[1],hip[2]]), [u,v]=project(spine(51));
       c.save();c.translate(x,y);c.rotate(Math.atan2(u-x,y-v));c.scale(1,Math.hypot(u-x,v-y)/51);
       fill('M-14 2 Q-20 -6 -10 -14 L11 -13 Q18 -7 13 3 Q3 12 -14 2',gradient(-15,0,14,0,navy));
+      if(body.breath)c.scale(1+.095*body.breath,1);
       fill('M-12 -10 C-14 -21 -20 -39 -15 -50 Q-13 -56 -3 -58 L6 -57 Q23 -47 17 -33 L12 -12 Q2 -7 -12 -10',gradient(-16,0,17,0,cloth));
       fill('M-14 -47 Q-9 -19 7 -13 L-11 -15Z','#5362765c');
       fill('M-13 -15 Q0 -11 13 -16 L13 -9 Q0 -5 -13 -9Z','#1b202c');
@@ -395,7 +405,7 @@
       const neck=spine(60,2);
       limb(spine(54,2),spine(66,3),6,skin,g=>fill('M-7 -2 L-5 40 L5 40 L7 -2Z',g));
       const [nx,ny]=project(neck);
-      c.save();c.translate(nx,ny);c.rotate(benching ? -1.77 : pulling ? .04+.74*body.lean : .04+.23*t);
+      c.save();c.translate(nx,ny);c.rotate(body.head ?? (benching ? -1.77 : pulling ? .04+.74*body.lean : .04+.23*t));
       fill('M-6 -2 Q-13 -16 -5 -21 Q5 -27 11 -17 L11 -12 L14 -8 L11 -7 L10 -1 Q9 2 4 1 L-2 -1Z',gradient(-9,0,13,0,skin));
       fill('M-8 -4 Q-13 -8 -10 -18 Q-10 -22 -6 -22 Q-2 -27 5 -24 Q14 -24 12 -18 L9 -15 L3 -16 L-1 -10 L-4 -11 L-5 -5Z','#141722');
       fill('M-10 -17 Q-4 -25 7 -23 Q-3 -20 -5 -17Z','#464c58');
@@ -405,9 +415,9 @@
     }
     function arm(sign) {
       const at=(p,x)=>[sign*x,p[1],p[2]];
-      const shoulder=body.shoulder ? side(body.shoulder,sign) : at(spine(49,1),18);
-      const hand=body.hand ? side(body.hand,sign) : at(bar,lift.grip);
-      const elbow=body.elbow ? side(body.elbow,sign) : elbowFor(shoulder,hand);
+      const shoulder=body.shoulder ? limbPoint('shoulder',sign) : at(spine(49,1),18);
+      const hand=body.hand ? limbPoint('hand',sign) : at(bar,lift.grip);
+      const elbow=body.elbow ? limbPoint('elbow',sign) : elbowFor(shoulder,hand);
       limb(shoulder,elbow,8,skin,g=>{
         fill('M-7 0 Q-11 9 -6 24 L-5 40 Q0 47 5 40 Q6 30 8 23 Q11 9 7 0Z',g);
         fill('M-9 -2 Q0 -19 9 -2 L10 13 Q0 18 -10 13Z',gradient(-10,0,10,0,cloth));
@@ -435,8 +445,114 @@
       oval(-4,.8,6,7,rim);
       oval(-4,.8,4.6,5.6,'#0c1118');
     }
+    function extraScene(){
+      const shift=([x,y,z],dx,dy,dz)=>[x+dx,y+dy,z+dz];
+      const at=([,y,z],x)=>[x,y,z];
+      const [cx,cy,scale,across,tilt=.12,near=-1]=lift.view;
+      const far=-near;
+      const segment=(a,b,w=4,color='#8795a8')=>{
+        const [x,y]=project(a),[u,v]=project(b);
+        line('M'+x+' '+y+' L'+u+' '+v,color,w);
+      };
+      const rail=(a,b,w=6)=>{
+        segment(a,b,w+2,'#161b26');segment(a,b,w,'#758298');
+        segment(shift(a,0,1,0),shift(b,0,1,0),w*.32,'#c1ccdc');
+      };
+      const pad=(a,b,w=10)=>{
+        segment(a,b,w+2,'#111723');segment(a,b,w,'#344055');
+        segment(shift(a,0,w*.34,0),shift(b,0,w*.34,0),1.4,'#9aaac3');
+      };
+      const disc=(p,r,color)=>oval(...project(p),r,r,color);
+      function equipment(parts=[]){
+        for(const [type,a,b,w,color] of parts){
+          if(type==='rail')rail(a,b,w);
+          if(type==='pad')pad(a,b,w);
+          if(type==='line')segment(a,b,w,color);
+          if(type==='disc')disc(a,b,w);
+          if(type==='ring'){
+            c.beginPath();c.arc(...project(a),b,0,Math.PI*2);
+            c.lineWidth=w;c.strokeStyle=color;c.stroke();
+          }
+        }
+      }
+      function benchFrame(){
+        if(body.bench==='flat'){flatBench();return}
+        if(body.bench!=='incline')return;
+        for(const z of [-24,52]){
+          rail([-18,2,z],[18,2,z],5);
+          rail([0,3,z],[0,33,z],6);
+        }
+        rail([0,31,-27],[0,31,60]);
+        rail([0,32,-25],[0,67,-8]);
+        rail([0,32,15],[0,62,0]);
+        pad(spine(88,-16),spine(1,-16),11);
+        pad([0,37,49],[0,37,68],11);
+      }
+      function weight(s){
+        const p=[s*(body.span||77),bar[1],bar[2]];
+        c.save();c.translate(...project(p));
+        c.rotate(Math.atan2(near*tilt*Math.sqrt(1-across**2),across));
+        const r=body.radius||.67;
+        c.scale(-near*r*Math.sqrt(1-across**2)/.84,r);
+        plateFace();c.restore();
+      }
+      function grip(s){
+        const h=limbPoint('hand',s);
+        const [x,y]=project(h);
+        if(body.bells){
+          c.save();c.translate(x,y);
+          const k=body.bells;
+          line('M-10 0 H10','#e1e8f2',3);
+          for(const d of [-1,1]){
+            const dx=k*d;
+            oval(dx,0,5,9,'#8d9baf');oval(dx+1,0,4.4,8,'#182031');
+            oval(dx+1,0,2,3,'#74849b');
+          }
+          c.restore();
+        }
+        if(body.palm)segment(h,shift(h,0,-1,10),5,'#da8b62');
+        oval(x,y,5,4.8,gradient(x-5,y-2,x+5,y+1,skin));
+        if(body.palmUp){
+          oval(x,y+1,5.1,4.6,"#eda57b");
+          line("M"+(x-3*s)+" "+(y+3)+" l"+(s*4)+" -3","#965738",1.5);
+          line("M"+(x-4)+" "+(y-2)+" h8","#394359",2);return;
+        }
+        for(let i=-2;i<=2;i+=2)line('M'+(x+i)+' '+(y-3)+' l.5 3','#874935',.7);
+      }
+      function crossbar(){
+        const span=body.span||77;
+        const a=x=>at(bar,x);
+        segment(a((body.bench||body.splitBar)?0:-span),a(span),3.6,'#8995a7');
+        segment(shift(a((body.bench||body.splitBar)?0:-span),0,1,0),shift(a(span),0,1,0),1.2,'#f4f6ff');
+        for(const s of ((body.bench||body.splitBar)?[near]:[far,near])){
+          weight(s);segment(a(s*(span+6)),a(s*(span+17)),5,'#8894a7');
+        }
+        if(!body.bench&&!body.splitBar)grip(far);
+        grip(near);
+      }
+      c.save();c.translate(cx,cy);c.scale(scale,scale);
+      oval((88-cx)/scale,0,68/scale,7,'#0004');
+      equipment(body.back);
+      leg(far);benchFrame();if(!body.twist)arm(far);
+      if((body.bench||body.splitBar)&&bar){
+        segment(at(bar,-(body.span||77)-17),bar,3.6,"#c1ccdc");weight(-1);grip(-1);
+      }
+      if(!bar)grip(far);
+      if(body.rearBar)crossbar();
+      if(body.front){leg(near);frontTorso()}
+      else{torso();leg(near)}
+      equipment(body.middle);
+      if(body.twist){arm(far);grip(far)}
+      arm(near);
+      if(bar&&!body.rearBar)crossbar();
+      else grip(near);
+      equipment(body.fore);
+      if(body.regrip){grip(far);grip(near)}
+      c.restore();
+    }
     c.clearRect(0,0,176,208);
     c.lineCap='round';c.lineJoin='round';
+    if(lift.view){extraScene();return}
     if(frontView){
       const scale=raising ? .94 : .86;
       c.save();c.translate(88,raising?189:194);c.scale(scale,scale);
@@ -509,11 +625,14 @@
   function mount(doc, win) {
     const stage=doc.querySelector('#exerciseStage'), title=doc.querySelector('#exerciseName');
     if(!stage || !title) return;
+    const missing=doc.createElement('p');
+    missing.className='lift-missing';
+    missing.textContent='No demonstration available for this exercise.';
     const canvas=doc.createElement('canvas');
     canvas.width=528;canvas.height=624;canvas.className='lift-demo';
     canvas.setAttribute('role','img');
     const c=canvas.getContext('2d');
-    if(!c)return;
+    if(!c){stage.append(missing);return}
     c.scale(3,3);
     const toggle=doc.createElement('button');
     toggle.type='button'; toggle.className='lift-toggle';
@@ -535,14 +654,21 @@
         active=selected;
         stage.classList.toggle('has-lift',!!active);
         if(active) {
+          missing.remove();
           stage.dataset.lift=name;
+          stage.classList.toggle('lift-extra',!!active.view);
           stage.append(canvas,toggle);
         } else {
           delete stage.dataset.lift;
+          stage.classList.remove('lift-extra');
           canvas.remove();toggle.remove();
         }
       }
-      if(!active)return;
+      if(!active){
+        if(name)stage.append(missing);
+        else missing.remove();
+        return;
+      }
       toggle.hidden=motion.matches;
       toggle.dataset.paused=String(paused);
       toggle.textContent=paused?'Play':'Pause';

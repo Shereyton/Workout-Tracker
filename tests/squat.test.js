@@ -75,10 +75,11 @@ test('one player, pause/resume, static preference, navigation, switching and no 
     document.querySelector('#view-train').hidden=false;
     await Promise.resolve();
     expect(pending.size).toBe(1);
-    for(const name of ['Front Squat','Overhead Squat','Romanian Deadlift','Sumo Deadlift','Custom Squat','']){
+    for(const name of ['Goblet Squat','Box Squat','Romanian Deadlift','Sumo Deadlift','Custom Squat','']){
       await select(name);
       expect(document.querySelector('.lift-demo')).toBeNull();
       expect(button()).toBeNull();
+      expect(!!document.querySelector('.lift-missing')).toBe(!!name);
       expect(pending.size).toBe(0);
       await select('Squat');await select('Squat');
       expect(document.querySelectorAll('.lift-demo')).toHaveLength(1);
