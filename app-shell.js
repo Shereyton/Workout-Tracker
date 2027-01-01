@@ -125,6 +125,25 @@
       $('resetContextBtn'),$('toggleSessionPrefBtn'),$('toggleGoalProgressPrefBtn')
     ],'settings-disclosure');
     exportSection.append(exportOptions);
+    const deck=make('details','deck');
+    deck.innerHTML='<summary>RepDeck · Max, plates &amp; 5 × 5</summary>';
+    deck.addEventListener('toggle',()=>{
+      if(!deck.open || deck.querySelector('iframe')) return;
+      const frame=doc.createElement('iframe');
+      frame.title='RepDeck strength estimates';
+      frame.src='repdeck/index.html';
+      frame.onload=()=>{
+        const body=frame.contentDocument.body;
+        const syncTheme=()=>body.parentElement.classList.toggle('dark',doc.body.classList.contains('dark'));
+        syncTheme();
+        new MutationObserver(syncTheme).observe(doc.body,{attributes:true,attributeFilter:['class']});
+        const resize=()=>{if(body.offsetHeight) frame.style.height=(body.offsetHeight+12)+'px';};
+        new ResizeObserver(resize).observe(body);
+        resize();
+      };
+      deck.append(frame);
+    });
+    plan.append(deck);
     plan.append(sourceLabel,sourceSelect,planContent,exportSection);
     plan.append(details('How your plan works',[make('div','coach-method',
       '<p><strong>More is not always better.</strong> First build repeatable reps with good form; then earn a small weight increase. A repeat or easier day can be the right next step.</p><p>Only this session’s exercises are used. Earlier sessions help compare the same movements. When you follow an in-app plan, the assigned targets are saved separately from your actual sets, so skipped work is not automatically called a failed lift.</p><p>5×5 is an optional strength method, not a universal optimum. Its complete-all-25-then-add-load rule is a <a href="https://support.stronglifts.com/article/71-progression" target="_blank" rel="noopener">program convention</a>; the app’s repeated-stall reset is a heuristic. <a href="https://pubmed.ncbi.nlm.nih.gov/36199287/" target="_blank" rel="noopener">Rep progression</a> can also be useful. If you label a heavy top set and back-offs, the app keeps those jobs separate and only suggests a small top-set increase after comparable, good-quality attempts.</p><p>These are starting targets—not a guarantee or a medical assessment. Stop a movement that hurts. Warm-ups are based on what you logged; add gradual, comfortable preparation if needed. Unknown effort, technique, rest, or recovery lowers confidence.</p><p>Guided by the <a href="https://pubmed.ncbi.nlm.nih.gov/41843416/" target="_blank" rel="noopener">2026 ACSM position stand</a>. Exact step sizes, readiness rules, and personal timelines are not scientifically proven for an individual.</p>') ]));
@@ -157,7 +176,7 @@
       });
       doc.body.dataset.appView=name;
       renderVisibleView();
-      if (focus) { root.scrollTo?.({top:0,behavior:'instant'}); panels[name].querySelector('h2')?.focus({preventScroll:true}); }
+      if (focus) { doc.querySelector('main.container')?.scrollTo?.({top:0,behavior:'instant'}); panels[name].querySelector('h2')?.focus({preventScroll:true}); }
     }
     const summaryExport=button('Copy finished workout for AI ↗',()=>{
       switchView('plan');
