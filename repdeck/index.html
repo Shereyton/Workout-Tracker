@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb">
+<meta name="apple-mobile-web-app-title" content="RepDeck">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>RepDeck · One-rep max calculator</title>
+<link rel="icon" href="mark.svg">
+
+<link rel="preload" href="fonts/sans-700Bold.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="gym.css">
+<script defer src="math.js"></script>
+<script defer src="plates.js"></script>
+<script defer src="gym.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="brand"><svg viewBox="0 0 60 50" aria-hidden="true"><g fill="currentColor" transform="translate(30 25) skewX(-14) translate(-30 -25)"><rect x="0" y="21" width="60" height="8" rx="2"/><rect x="14" y="4" width="9" height="42" rx="2.5"/><rect x="37" y="4" width="9" height="42" rx="2.5"/><rect x="5" y="11" width="6.5" height="28" rx="2"/><rect x="48.5" y="11" width="6.5" height="28" rx="2"/></g></svg>RepDeck</div>
+  <div class="segment units" role="group" aria-label="Weight unit"><button data-unit="lb">lb</button><button data-unit="kg">kg</button></div>
+</div></header>
+<main class="wrap">
+  <div class="intro"><h1>One-rep max calculator</h1><p>Estimates only · Values saved on this device.</p></div>
+  <details class="loader panel">
+    <summary>Load the bar</summary>
+    <label for="load">Target including bar (<span class="unit">lb</span>)</label>
+    <input id="load" type="text" inputmode="decimal" maxlength="7" placeholder="215" autocomplete="off">
+    <div id="loadResult" role="status"></div>
+  </details>
+  <div class="grid">
+    <section class="panel inputs" aria-label="Max weights">
+      <div class="field">
+        <div class="row"><label for="max">Current max</label><button class="link" aria-label="Clear current max" data-clear="max">Clear</button></div>
+        <div class="stepper"><button aria-label="Decrease current max" data-step="max,-1"><i data-i="minus"></i></button><input id="max" type="text" inputmode="decimal" maxlength="6" placeholder="Add" autocomplete="off" enterkeyhint="done" aria-describedby="warning"><span class="unit">lb</span><button aria-label="Increase current max" data-step="max,1"><i data-i="plus"></i></button></div>
+      </div>
+      <div class="field">
+        <div class="row"><label for="goal">Goal max</label><button class="link" aria-label="Clear goal max" data-clear="goal">Clear</button></div>
+        <div class="stepper"><button aria-label="Decrease goal max" data-step="goal,-1"><i data-i="minus"></i></button><input id="goal" type="text" inputmode="decimal" maxlength="6" placeholder="Add" autocomplete="off" enterkeyhint="done" aria-describedby="warning"><span class="unit">lb</span><button aria-label="Increase goal max" data-step="goal,1"><i data-i="plus"></i></button></div>
+      </div>
+      <p id="warning" class="error" role="status" hidden></p>
+    </section>
+    <section id="plan" class="plan" aria-label="Sets and reps" aria-live="polite"></section>
+  </div>
+  <div id="advice" class="advice panel"></div>
+  <section id="chart" aria-label="One-set rep chart"></section>
+  <footer id="storage"></footer>
+</main>
+<noscript>Enable JavaScript to calculate your sets and weights.</noscript>
+</body>
+</html>

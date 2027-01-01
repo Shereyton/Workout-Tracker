@@ -1,0 +1,97 @@
+.app-v2 .header h1 .brand-symbol{background:#225333;color:white;transform:rotate(-7deg)}
+.app-v2 .today-overview,.app-v2 #exerciseStage,.app-v2 .plan-intro{
+ box-shadow:0 14px 32px #19235a24;border-radius:24px;
+}
+.app-v2 .today-overview:before,.app-v2 #exerciseStage:before{
+ inset:-50% -20% auto auto;width:68%;aspect-ratio:1;border-radius:50%;transform:rotate(-20deg) scaleY(.8);
+}
+.app-v2 .today-overview:after{content:"";position:absolute;right:9%;top:32%;width:29%;height:33%;transform:rotate(-23deg);background:linear-gradient(165deg,#fff,#caff65 45%,#78db40);clip-path:polygon(0 41%,8% 41%,8% 17%,17% 17%,17% 41%,20% 41%,20% 0,31% 0,31% 41%,69% 41%,69% 0,80% 0,80% 41%,83% 41%,83% 17%,92% 17%,92% 41%,100% 41%,100% 59%,92% 59%,92% 83%,83% 83%,83% 59%,80% 59%,80% 100%,69% 100%,69% 59%,31% 59%,31% 100%,20% 100%,20% 59%,17% 59%,17% 83%,8% 83%,8% 59%,0 59%)}
+.app-v2 .today-overview h2{max-width:59%;font-size:clamp(30px,7vw,64px);margin-top:5px;letter-spacing:-.055em}
+.app-v2 .hero-bottom{color:#d4eace;font-size:12px;gap:14px}
+.app-v2 .hero-button,.app-v2 #logBtn:enabled{color:#101c38;border-radius:16px;font-weight:800}
+.app-v2 .guide,.app-v2 .deck{padding:0 16px;margin:12px 0;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.app-v2 .guide summary,.app-v2 .deck summary{cursor:pointer;padding:17px 0;font-weight:750}
+.guide summary small{color:var(--muted);margin-left:6px}
+.deck iframe{width:100%;border:none;border-radius:14px;margin-bottom:14px}
+.app-v2 .guide :is(select,input){width:100%;margin:0 0 10px;font-size:16px;min-height:46px;color:var(--ink);background:var(--surface-soft);border:1px solid var(--line);border-radius:10px;padding:10px}
+.guide article{white-space:pre-line;padding:14px 0;border-top:1px solid var(--line);line-height:1.6;font-size:15px}
+.guide b,.guide small{display:block}
+.guide b{color:var(--ink);font-size:14px}
+.guide p{font-size:14px;line-height:1.5;margin:8px 0 14px;color:var(--muted)}
+.app-v2 #exerciseStage h2{max-width:100%;font-size:clamp(26px,5vw,46px)}
+@media(max-width:600px){
+ .app-v2 .today-overview{min-height:0}
+ .app-v2 .today-overview:after{right:6%;top:16%;height:23%}
+ .app-v2 .deck{padding:0 4px}.deck summary{margin-left:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .app-v2 .today-overview:after{animation:lift-in 1s ease-out}
+ .app-v2 .app-view:not([hidden]),.guide article{animation:enter-view .32s ease-out}
+ @keyframes enter-view{from{opacity:0;translate:0 7px}}
+ @keyframes lift-in{from{transform:translateY(36px) rotate(-42deg);opacity:0}}
+}
+@media(prefers-reduced-motion:reduce){html,body,*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.app-v2 .guide b{color:var(--ink)}
+.app-v2.dark .guide b,.app-v2.dark .guide summary small{color:var(--lime)}
+.app-v2 .guide summary small{display:inline-block}
+.app-v2 .guide summary small:before{content:' / '}
+.app-v2 .guide,.app-v2 .deck,.app-v2 .immersive-card{box-shadow:inset 0 1px #ffffff0a,0 10px 25px #0411090d}
+.app-v2 #exerciseStage .stage-type{white-space:normal;max-width:100%;line-height:1.5}
+.app-v2 input::placeholder{color:var(--muted)}
+.app-v2 .guide article{overflow-wrap:anywhere}
+.app-v2 .guide details summary{border-top:1px solid var(--line)}
+
+/* Neutral journal. Keep pack-specific artwork and motion independent of the surfaces. */
+html.workout-shell,html.workout-shell:has(body.dark){background:#fff!important}
+html.workout-shell:has(body.dark){background:#161618!important}
+html.workout-shell body.app-v2[data-theme-pack]{
+ --paper:#fff;--card:#f5f5f6;--ink:#171719;--muted:#535358;--line:#d7d7db;
+ --surface-soft:#fff;--deep:#222225;--lime:#101012;--inverse:#fff;--focus-ring:#55555c;
+ color-scheme:light;color:var(--ink);background:var(--paper)!important;
+ display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;overflow:hidden;box-sizing:border-box;
+}
+html.workout-shell body.app-v2.dark[data-theme-pack]{
+ --paper:#161618;--card:#232326;--ink:#fafafa;--muted:#c3c3ca;--line:#444449;
+ --surface-soft:#303034;--deep:#343439;--lime:#fff;--inverse:#111114;--focus-ring:#ddd;
+ color-scheme:dark;background:var(--paper)!important;
+}
+body.app-v2 main.container{flex:1 1 auto;min-height:0;width:100%;overflow:auto;scroll-padding:14px;margin:0 auto;padding-bottom:18px}
+.app-v2 .footer-space{display:none}
+html.workout-shell body.app-v2 .app-dock{
+ position:static;flex:none;transform:none;width:100%;max-width:none;background:var(--paper)!important;
+ padding-inline:max(8px,calc((100% - 760px)/2));border-radius:0;border:0;border-top:1px solid var(--line);
+ box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none
+}
+.app-v2 .dock-action{font-size:11px;border-radius:14px;color:var(--muted)}
+body.app-v2[data-theme-pack] :is(.dock-action.is-active,.hero-button,#logBtn:enabled,.header h1 .brand-symbol,.guide a,.effort-button[aria-pressed=true],.btn-primary,.shell-button:not(.shell-button--secondary)){
+ color:var(--inverse);background:var(--lime);box-shadow:none
+}
+body.app-v2 .header h1 .brand-symbol svg{color:inherit}
+body.app-v2 :is(.today-overview,#exerciseStage,.plan-intro){
+ background:linear-gradient(115deg,#1b1b1f 30%,#414146);color:#fff;box-shadow:none
+}
+body.app-v2.dark :is(.today-overview,#exerciseStage,.plan-intro){background:linear-gradient(115deg,#242427 30%,#39393e)}
+body.app-v2 .today-overview:before,body.app-v2 #exerciseStage:before{background:repeating-radial-gradient(circle,transparent 0 12px,#ffffff24 13px 14px)}
+body.app-v2 .today-overview:after{background:linear-gradient(165deg,#fff,#eee 48%,#a9a9af)}
+body.app-v2[data-theme-pack] .today-overview .hero-button{background:#fff;color:#151518}
+body.app-v2 .hero-bottom,body.app-v2 .hero-kicker{color:#eee}
+body.app-v2 .immersive-card,body.app-v2 .guide,body.app-v2 .deck{box-shadow:none}
+body.app-v2 :is(.immersive-card,.context-card):before{filter:grayscale(1)}
+body.app-v2 :is(.activity-grid .trained,.goal-meter span){background:var(--ink)}
+body.app-v2 :is(input,select,textarea):not([type=checkbox]){border-color:var(--line)}
+body.app-v2 input::placeholder{opacity:1;color:var(--muted)}
+body.app-v2 .header :is(.theme-pack-trigger,#darkToggle){background:var(--card);color:var(--ink);border-color:var(--line)}
+body.app-v2[data-theme-pack] .today-overview button.hero-button:not(:disabled){background:#fff;color:#171719}
+body.app-v2[data-theme-pack] :is(.theme-pack-sheet,.theme-pack-option,.theme-sheet-close,.automatic-coaching-summary,.notice,.exercise-goal-toggle__action,.btn-mini.del){
+ background:var(--card);color:var(--ink);border-color:var(--line)
+}
+body.app-v2[data-theme-pack] .theme-pack-option :is(small,strong){color:var(--ink)}
+body.app-v2[data-theme-pack] .theme-pack-option.is-selected{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+body.app-v2[data-theme-pack] .theme-pack-option.is-selected:after{background:var(--ink);color:var(--paper)}
+body.app-v2 #exerciseStage .stage-type{background:#37373d;color:white}
+body.app-v2 .immersive-card:after{filter:grayscale(1)}
+body.app-v2[data-theme-pack] :is(.btn-mini.del,.notice,.automatic-coaching-summary,.exercise-goal-toggle__action){color:var(--ink)!important;background:var(--surface-soft)!important}
+body.app-v2[data-theme-pack] .calendar-day.selected{background:var(--lime);color:var(--inverse)}
+body.app-v2[data-theme-pack] :is(select,input,textarea):focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.app-v2 .guide a{display:inline-flex;padding:12px 14px;margin:4px;border-radius:12px;font-weight:700}

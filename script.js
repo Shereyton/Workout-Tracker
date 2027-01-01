@@ -4127,24 +4127,29 @@ if (typeof document !== "undefined" && document.getElementById("today")) {
   updateLogButtonState();
 
   /* ------------------ THEME ------------------ */
-  if (wtStorage.getRaw(WT_KEYS.theme) === "dark") {
-    document.body.classList.add("dark");
-    themeIcon.textContent = "☀️";
-    themeLabel.textContent = "Light";
+  const systemTheme = window.matchMedia?.('(prefers-color-scheme: dark)');
+  function followSystemTheme() {
+    const saved = wtStorage.getRaw(WT_KEYS.theme);
+    const dark = saved === 'dark' || (saved !== 'light' && !!systemTheme?.matches);
+    document.body.classList.toggle('dark', dark);
+    themeIcon.textContent = dark ? '☀️' : '🌙';
+    themeLabel.textContent = dark ? 'Light' : 'Dark';
+    syncThemeColor();
   }
+  followSystemTheme();
+  systemTheme?.addEventListener?.('change', followSystemTheme);
 
   function syncThemeColor() {
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-      const pack = getThemePack(document.body.dataset.themePack);
       themeMeta.content = document.body.classList.contains("dark")
-        ? pack.darkColor
-        : pack.lightColor;
+        ? '#161618'
+        : '#ffffff';
     }
   }
 
   function playThemeTransition() {
-    if (!themeTransition || prefersReducedMotion) return;
+    if (!themeTransition || prefersReducedMotion()) return;
     themeTransition.classList.remove('is-active');
     void themeTransition.offsetWidth;
     themeTransition.classList.add('is-active');
@@ -4246,17 +4251,18 @@ if (typeof document !== "undefined" && document.getElementById("today")) {
   /* ------------------ IMMERSIVE UI ------------------ */
   const scrollProgressBar = document.getElementById('scrollProgressBar');
   const dockActions = Array.from(document.querySelectorAll('.dock-action[data-scroll-target]'));
-  const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+  const scrollHost = document.querySelector('main.container') || document.documentElement;
   function updateScrollProgress() {
     if (!scrollProgressBar) return;
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    const maxScroll = Math.max(1, scrollHost.scrollHeight - scrollHost.clientHeight);
+    const progress = Math.min(1, Math.max(0, scrollHost.scrollTop / maxScroll));
     scrollProgressBar.style.transform = `scaleX(${progress})`;
   }
 
   let scrollFrame = null;
-  window.addEventListener('scroll', () => {
+  scrollHost.addEventListener('scroll', () => {
     if (scrollFrame !== null) return;
     scrollFrame = window.requestAnimationFrame(() => {
       updateScrollProgress();
@@ -4281,7 +4287,7 @@ if (typeof document !== "undefined" && document.getElementById("today")) {
       if (!target) return;
       setActiveDock(targetId);
       target.scrollIntoView({
-        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
         block: 'start',
       });
     });
@@ -4289,7 +4295,7 @@ if (typeof document !== "undefined" && document.getElementById("today")) {
 
   const revealTargets = Array.from(document.querySelectorAll('[data-reveal]'));
   document.body.classList.add('app-ready');
-  if (prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
+  if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
     revealTargets.forEach((target) => target.classList.add('in-view'));
   } else {
     const revealObserver = new IntersectionObserver((entries, observer) => {
@@ -5015,8 +5021,8 @@ if (typeof document !== "undefined" && document.getElementById("today")) {
     updateSetCounter();
     updateSummary();
     updateSetsToday();
-    if (!currentExercise.isCardio) {
-      weightInput.focus();
+    if (!currentExercise.isCardio && !window.matchMedia?.("(pointer: coarse)").matches) {
+      weightInput.focus({preventScroll:true});
     }
     updateLogButtonState();
     return true;
@@ -6101,7 +6107,7 @@ if (typeof document !== "undefined" && document.getElementById("today")) {
     pushUndo({ type: "reset", payload: { prevSession, prevCurrent } });
     if (!endWorkout({ persistCompleted: false })) return;
     announce("Workout reset");
-    document.getElementById('exerciseSelect').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    document.getElementById('exerciseSelect').scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     showToast("Current workout cleared. Choose an exercise to begin.", { actionLabel: "Undo", onAction: performUndo });
   });
 
