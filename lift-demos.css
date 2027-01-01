@@ -1,0 +1,44 @@
+/* Reserve the right side of the training card only for supported lifts. */
+body.app-v2 #exerciseStage.has-lift {
+  display:grid;
+  grid-template-columns:minmax(106px, 41%) minmax(0,1fr);
+  grid-template-rows:auto auto auto auto;
+  align-content:center;
+  align-items:center;
+  padding:16px 6px 16px clamp(14px,4vw,26px);
+  min-height:226px;
+  gap:0;
+  background:radial-gradient(ellipse at 74% 38%,#42434a,transparent 62%),#202125;
+}
+body.app-v2 #exerciseStage.has-lift::before{display:none}
+#exerciseStage.has-lift > :is(.stage-topline,h2,.stage-footer,.lift-toggle){grid-column:1}
+#exerciseStage.has-lift .stage-topline{display:flex;align-items:flex-start;flex-direction:column;gap:7px;letter-spacing:.08em}
+#exerciseStage.has-lift .stage-type{padding:4px 8px;font-size:9px}
+body.app-v2 #exerciseStage.has-lift h2{font-size:clamp(28px,7vw,44px);margin:10px 0 6px;max-width:none}
+#exerciseStage.has-lift .stage-footer{margin:0 0 12px;min-height:31px}
+#exerciseStage.has-lift .set-info strong{font-size:27px}
+#exerciseStage .lift-demo{grid-area:1/2/5/3;align-self:center;justify-self:center;position:relative;width:100%;max-width:208px;height:auto;aspect-ratio:176/208;pointer-events:none}
+body.app-v2 #exerciseStage .lift-toggle{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-width:98px;min-height:44px;justify-self:start;
+  font-size:14px;font-weight:700;color:#17181b;background:#fff;
+  border:0;border-radius:24px;padding:8px 13px;cursor:pointer;box-shadow:none;
+}
+#exerciseStage .lift-toggle:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.lift-toggle::before{content:"";box-sizing:border-box;width:10px;height:12px;border-inline:3.5px solid currentColor}
+.lift-toggle[data-paused=true]::before{border:6px solid transparent;border-left:10px solid currentColor;border-right:0}
+#exerciseStage .lift-toggle[hidden],#exerciseStage .lift-demo[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){
+  #exerciseStage.has-lift .lift-toggle{display:none!important}
+}
+body.app-v2 #exerciseStage[data-lift="Deadlift"] h2{font-size:clamp(25px,7vw,42px);letter-spacing:-.05em}
+body.app-v2 #exerciseStage[data-lift="Shoulder Press"] h2{
+  font-size:clamp(23px,7vw,38px);letter-spacing:-.05em;line-height:1.04;
+}
+body.app-v2 #exerciseStage[data-lift="Lateral Raise"] h2,
+body.app-v2 #exerciseStage[data-lift="Bench Press"] h2{
+  font-size:clamp(28px,7.6vw,42px);letter-spacing:-.05em;line-height:1.04;max-width:5em;
+}
+/* Keep the dark backing opaque while WebKit swaps the stage gradients. */
+body.app-v2 #exerciseStage[data-lift="Lateral Raise"],
+body.app-v2 #exerciseStage[data-lift="Bench Press"]{transition-property:box-shadow}
